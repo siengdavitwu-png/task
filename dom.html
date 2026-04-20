@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan EMI</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            background: #f2f6ff;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .card {
+            width: 360px;
+            padding: 20px;
+            border: 1px solid #c8cbd4;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 8px 22px rgba(30,45,90,.15);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card h1 {
+            margin: 0 0 10px;
+            font-size: 1.25rem;
+            text-align: center;
+            color: #2a2f45;
+        }
+        .section {
+            margin-bottom: 10px;
+        }
+        .section input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #aeb5cc;
+            border-radius: 7px;
+            font-size: 0.95rem;
+        }
+        button {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(135deg, #4f6cff, #2d52db);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #3e5be6, #1f41be);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Calculate Loan</h1>
+        <h1>Monthly Payment (EMI)</h1>
+        <form id="loanForm">
+            <div class="section">
+                <input type="number" id="loanAmount" placeholder="Loan Amount" min="0" required>
+            </div>
+            <div class="section">
+                <input type="number" id="annualRate" placeholder="Annual Rate" min="0" step="0.01" required>
+            </div>
+            <div class="section">
+                <input type="number" id="time" placeholder="Time (in years)" min="0" required>
+            </div>
+            <button type="submit">Generate Loan</button>
+        </form>
+        <div id="result">Monthly Payment (EMI): -<br>Total Payment: -<br>Total Interest: -</div>
+    </div>
+
+   <script>
+    function calculateEMI() {
+        const p = parseFloat(document.getElementById('loanAmount').value);
+        const r = parseFloat(document.getElementById('annualRate').value) / 12 / 100;
+        const n = parseFloat(document.getElementById('time').value) * 12;
+
+        // FIXED: Added missing || operators
+        if (isNaN(p) || isNaN(r) || isNaN(n) || p <= 0 || r <= 0 || n <= 0) {
+            document.getElementById('result').innerHTML = 
+                'Monthly Payment (EMI): -<br>Total Payment: -<br>Total Interest: -';
+            return;
+        }
+
+        const emi = (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+        const tp = emi * n;
+        const ti = tp - p;
+
+        // FIXED: Wrapped the string in backticks (`) for template literals
+        document.getElementById('result').innerHTML =
+            `Monthly Payment (EMI): $${emi.toFixed(2)}<br>
+             Total Payment: $${tp.toFixed(2)}<br>
+             Total Interest: $${ti.toFixed(2)}`;
+    }
+
+    const form = document.getElementById('loanForm');
+    const inputs = Array.from(form.querySelectorAll('input'));
+
+    inputs.forEach((input, i) => {
+        input.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter') {
+                ev.preventDefault();
+                if (i < inputs.length - 1) inputs[i + 1].focus();
+                else calculateEMI();
+            }
+        });
+        input.addEventListener('input', calculateEMI);
+    });
+
+    form.addEventListener('submit', ev => {
+        ev.preventDefault();
+        calculateEMI();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        calculateEMI();
+    });
+</script>
+</body>
+</html>
